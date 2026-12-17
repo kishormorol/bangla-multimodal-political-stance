@@ -127,6 +127,10 @@ A paper that breaks one of these is worse than no paper: it can be desk-rejected
 - **Never write a `Ledger:` line yourself.** Those lines record steps in the plan. Put the line you would suggest in `HANDOFF.md`; the author adds it when merging, once they agree the step is done.
 - **When asked to review** another session's work, check claims against outputs and citations against sources, and report every discrepancy. Do not fix silently.
 
+## Writing the paper
+
+Read the [writing guide](https://github.com/zlab-princeton-internal/writing-guide) before you edit, check or review any manuscript text, and follow it. The rules above and the venue's own instructions win over it. Do not restructure a finished draft to fit the guide unless the author asks: list what fails in `HANDOFF.md`.
+
 ## Before you stop: update HANDOFF.md
 
 Add an entry at the top of `HANDOFF.md` (create it if it is missing):
