@@ -61,11 +61,33 @@ def bootstrap_macro_f1(
         return (float("nan"), float("nan"))
     samples = np.empty(rounds)
     label_ids = list(range(len(labels)))
-    for i in range(rounds):
-        idx = rng.integers(0, n, n)
-        samples[i] = f1_score(
-            y_true[idx], y_pred[idx], labels=label_ids, average="macro", zero_division=0
-        )
+    # Preserve sklearn's validation for inputs outside the integer label protocol.
+    if (
+        not label_ids
+        or y_true.shape != y_pred.shape
+        or y_true.ndim != 1
+        or y_true.dtype.kind not in "iu"
+        or y_pred.dtype.kind not in "iu"
+    ):
+        for i in range(rounds):
+            idx = rng.integers(0, n, n)
+            samples[i] = f1_score(
+                y_true[idx], y_pred[idx], labels=label_ids, average="macro", zero_division=0
+            )
+    else:
+        # Resample in the same order, bounding the number of live draws.
+        batch_size = max(1, min(128, 1_000_000 // n))
+        for start in range(0, rounds, batch_size):
+            batch = samples[start : start + batch_size]
+            idx = rng.integers(0, n, (len(batch), n))
+            truth, pred = y_true[idx], y_pred[idx]
+            batch.fill(0)
+            for label in label_ids:
+                actual, called = truth == label, pred == label
+                tp = (actual & called).sum(axis=1)
+                total = actual.sum(axis=1) + called.sum(axis=1)
+                batch += 2 * tp / np.maximum(total, 1)
+            batch /= len(label_ids)
     return (float(np.percentile(samples, 2.5)), float(np.percentile(samples, 97.5)))
 
 
